@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f4ec">
+    <meta name="description" content="Share a custom Gota Patti design idea, reference photos, or alteration request with Gotta Patti Creation.">
+    <title>Share your idea — Gotta Patti Creation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="custom-ideas.js" defer></script>
+  </head>
+  <body>
+    <div class="announcement">A little tradition, a lot of love <span aria-hidden="true">✦</span> Handcrafted in India</div>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Gotta Patti Creation home">
+        <span class="brand-mark" aria-hidden="true">G<span>✳</span></span>
+        <span class="brand-name">Gotta Patti <em>Creation</em></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html#collections">Collections</a>
+        <a href="index.html#story">Our craft</a>
+        <a href="index.html#shop">Shop all</a>
+        <a href="custom-ideas.html" aria-current="page">Share your idea</a>
+      </nav>
+      <div class="header-actions">
+        <a class="idea-home-link" href="index.html">Store home <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="idea-hero">
+        <div class="idea-hero-copy">
+          <p class="eyebrow"><span></span> Made personal, made with care</p>
+          <h1>Your idea,<br><i>beautifully made.</i></h1>
+          <p>Dreaming of a little change or something entirely new? Tell us what you have in mind and share reference photos if you have them.</p>
+          <a class="button button-dark" href="#idea-form">Share your idea <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="idea-hero-image">
+          <img src="Lehnga/IMG_20240803_235234.jpg" alt="Traditional blue and gold embroidered lehnga">
+          <span>Small details.<br>Personal stories.</span>
+        </div>
+      </section>
+
+      <section class="idea-form-section" id="idea-form">
+        <div class="idea-layout section-wrap">
+          <div class="idea-intro">
+            <p class="eyebrow"><span></span> Tell us what you are imagining</p>
+            <h2>Start with an idea.<br><i>We’ll take it from here.</i></h2>
+            <p>Describe an alteration to a piece you have seen, or share an idea for something new. Add up to five inspiration photos to help us understand your vision.</p>
+            <div class="idea-privacy"><span aria-hidden="true">✳</span><p>Your idea is not uploaded or saved by this page. Choose a sharing app and send it to Gotta Patti Creation yourself.</p></div>
+          </div>
+
+          <form class="idea-form" id="idea-form-element">
+            <h3>Share your custom idea</h3>
+            <label>
+              What would you like to do?
+              <select name="requestType" required>
+                <option value="A change to an existing product">Request a change to an existing product</option>
+                <option value="A new product idea">Suggest a new product</option>
+              </select>
+            </label>
+            <label>
+              Product or collection <span class="idea-optional">(optional)</span>
+              <input name="product" type="text" maxlength="100" placeholder="e.g. A potli bag or a saaree">
+            </label>
+            <label>
+              Describe your idea <span class="idea-optional">(optional if you attach a photo)</span>
+              <textarea name="details" rows="5" maxlength="1500" placeholder="Tell us what you would like changed, colours or details you have in mind, or what new piece you are imagining."></textarea>
+            </label>
+            <label class="idea-contact-label">
+              Your contact details <span class="idea-optional">(optional)</span>
+              <input name="contact" type="text" maxlength="100" placeholder="Email or phone, if you would like us to reply">
+            </label>
+            <label class="idea-upload">
+              Inspiration photos <span class="idea-optional">(optional)</span>
+              <input id="idea-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+              <span class="idea-help">JPG, PNG or WebP · up to 5 photos · maximum 5 MB each</span>
+            </label>
+            <div class="idea-preview" id="idea-preview" aria-live="polite"></div>
+            <p class="idea-message" id="idea-message" role="status" aria-live="polite"></p>
+            <button class="button button-dark idea-submit" type="submit">Continue to share <span aria-hidden="true">↗</span></button>
+            <p class="idea-help idea-share-note">On your device’s share sheet, choose WhatsApp, email, or another app, then select Gotta Patti Creation.</p>
+
+            <div class="idea-fallback" id="idea-fallback" hidden>
+              <h4>Your idea is ready to share</h4>
+              <p>Copy the request and attach the downloaded reference photos when you message Gotta Patti Creation.</p>
+              <label for="idea-message-copy">Request message</label>
+              <textarea id="idea-message-copy" rows="7" readonly></textarea>
+              <button class="text-link" id="copy-idea" type="button">Copy request text <span aria-hidden="true">↗</span></button>
+              <div class="idea-downloads" id="idea-downloads"></div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="index.html" aria-label="Gotta Patti Creation home">
+        <span class="brand-mark" aria-hidden="true">G<span>✳</span></span>
+        <span class="brand-name">Gotta Patti <em>Creation</em></span>
+      </a>
+      <p>Handcrafted with heritage, made for your moments.</p>
+      <a class="footer-top" href="#">Back to top ↑</a>
+      <span class="footer-copy">© <span id="year"></span> Gotta Patti Creation</span>
+    </footer>
+  </body>
+</html>

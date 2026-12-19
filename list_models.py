@@ -1,8 +1,11 @@
+import os
 import sys
 from google import genai
 
 def main():
-    api_key = "AQ.Ab8RN6Lqh0zLtTU0--HRON0EVc3g4ILMzCmWNw9rkTOxupy6lA"
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        sys.exit("Set the GEMINI_API_KEY environment variable before running this script.")
     client = genai.Client(api_key=api_key)
     
     print("Available Models:")
