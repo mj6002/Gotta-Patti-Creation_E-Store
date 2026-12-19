@@ -11,6 +11,9 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="catalog-data.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="supabase-config.js"></script>
+    <script defer src="supabase-client.js"></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -131,7 +134,7 @@
         <div class="product-grid" id="product-grid"></div>
         <button class="button button-dark load-more-button" id="load-more" type="button" hidden>Show more pieces <span aria-hidden="true">↓</span></button>
         <p class="no-results" hidden>No pieces match your search yet. Try another word or collection.</p>
-        <p class="catalog-note">Every piece is unique. Please enquire for current availability and pricing.</p>
+        <p class="catalog-note">Prices are shown where available. Enquire for pieces without a listed price.</p>
       </section>
 
       <section class="closing-note">
@@ -161,7 +164,7 @@
       <div class="bag-items"></div>
       <div class="bag-empty"><span aria-hidden="true">✳</span><p>Your bag is waiting for something lovely.</p><button class="text-link continue-shopping" type="button">Explore the collection ↗</button></div>
       <div class="drawer-footer" hidden>
-        <p>Pricing and availability are confirmed personally for each piece.</p>
+        <p>Availability and custom options are confirmed personally for each piece.</p>
         <button class="button button-dark enquiry-button" type="button">Send an enquiry <span aria-hidden="true">↗</span></button>
         <span class="enquiry-hint">Opens WhatsApp with your selected pieces.</span>
       </div>

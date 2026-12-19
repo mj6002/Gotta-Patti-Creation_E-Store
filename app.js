@@ -1,9 +1,10 @@
-const products = window.GPC_CATALOG || [];
+const catalogProducts = window.GPC_CATALOG || [];
+let products = [...catalogProducts];
 const pageSize = 24;
 
 const productGrid = document.querySelector("#product-grid");
 const searchInput = document.querySelector("#search-input");
-const filterButtons = [...document.querySelectorAll(".filter-chip")];
+const filterList = document.querySelector(".filter-list");
 const countLabel = document.querySelector(".result-count");
 const noResults = document.querySelector(".no-results");
 const bagDrawer = document.querySelector(".bag-drawer");
@@ -21,6 +22,46 @@ let activeFilter = "All";
 let visibleCount = pageSize;
 let cart = loadCart();
 let toastTimer;
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+function safeImageUrl(value) {
+  const image = String(value || "");
+  try {
+    const url = new URL(image, window.location.href);
+    if (url.protocol === "https:" || url.origin === window.location.origin) return image;
+  } catch (error) {
+    return "";
+  }
+  return "";
+}
+
+function formatPrice(price) {
+  if (price === null || price === undefined || !Number.isFinite(Number(price))) return "Enquire";
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(price));
+}
+
+function addCategoryFilters() {
+  const knownCategories = new Set([...filterList.querySelectorAll(".filter-chip")].map((button) => button.dataset.filter));
+  [...new Set(products.map((product) => product.category))].forEach((category) => {
+    if (!knownCategories.has(category)) {
+      const button = document.createElement("button");
+      button.className = "filter-chip";
+      button.type = "button";
+      button.dataset.filter = category;
+      button.textContent = category;
+      filterList.append(button);
+    }
+  });
+}
 
 function loadCart() {
   try {
@@ -52,22 +93,30 @@ function renderProducts() {
   });
   const visibleProducts = matchingProducts.slice(0, visibleCount);
 
-  productGrid.innerHTML = visibleProducts.map((product) => `
+  productGrid.innerHTML = visibleProducts.map((product) => {
+    const name = escapeHtml(product.name);
+    const category = escapeHtml(product.category);
+    const id = escapeHtml(product.id);
+    const image = escapeHtml(safeImageUrl(product.image));
+    const label = escapeHtml(product.label || "Handcrafted piece");
+    const unavailable = product.stock === 0;
+    return `
     <article class="product-card">
       <div class="product-photo">
-        <img src="${product.image}" alt="${product.name}" loading="lazy">
-        <span class="product-label">${product.label}</span>
-        <button class="product-add" type="button" data-add="${product.id}" aria-label="Add ${product.name} to your bag">+</button>
+        <img src="${image}" alt="${name}" loading="lazy">
+        <span class="product-label">${unavailable ? "Out of stock" : label}</span>
+        <button class="product-add" type="button" data-add="${id}" aria-label="Add ${name} to your bag"${unavailable ? " disabled" : ""}>+</button>
       </div>
       <div class="product-info">
         <div>
-          <h3 class="product-title">${product.name}</h3>
-          <p class="product-category">${product.category}</p>
+          <h3 class="product-title">${name}</h3>
+          <p class="product-category">${category}</p>
         </div>
-        <p class="product-price">Enquire</p>
+        <p class="product-price">${escapeHtml(formatPrice(product.price))}</p>
       </div>
     </article>
-  `).join("");
+  `;
+  }).join("");
 
   countLabel.textContent = `${matchingProducts.length} ${matchingProducts.length === 1 ? "piece" : "pieces"}`;
   noResults.hidden = matchingProducts.length > 0;
@@ -83,19 +132,24 @@ function updateBag() {
   bagItemsElement.innerHTML = cart.map((item) => {
     const product = products.find((entry) => entry.id === item.id);
     if (!product) return "";
+    const name = escapeHtml(product.name);
+    const category = escapeHtml(product.category);
+    const id = escapeHtml(product.id);
+    const image = escapeHtml(safeImageUrl(product.image));
+    const price = escapeHtml(formatPrice(product.price));
     return `
       <article class="bag-item">
-        <img src="${product.image}" alt="">
+        <img src="${image}" alt="">
         <div>
-          <h3>${product.name}</h3>
-          <p>${product.category} · Price on enquiry</p>
-          <div class="quantity-control" aria-label="${product.name} quantity">
-            <button type="button" data-quantity="${product.id}" data-change="-1" aria-label="Remove one ${product.name}">−</button>
+          <h3>${name}</h3>
+          <p>${category} · ${price}</p>
+          <div class="quantity-control" aria-label="${name} quantity">
+            <button type="button" data-quantity="${id}" data-change="-1" aria-label="Remove one ${name}">−</button>
             <span>${item.quantity}</span>
-            <button type="button" data-quantity="${product.id}" data-change="1" aria-label="Add one ${product.name}">+</button>
+            <button type="button" data-quantity="${id}" data-change="1" aria-label="Add one ${name}">+</button>
           </div>
         </div>
-        <button class="remove-item" type="button" data-remove="${product.id}" aria-label="Remove ${product.name} from your bag">×</button>
+        <button class="remove-item" type="button" data-remove="${id}" aria-label="Remove ${name} from your bag">×</button>
       </article>
     `;
   }).join("");
@@ -126,24 +180,29 @@ function closeBag() {
 function changeQuantity(id, amount) {
   const item = cart.find((entry) => entry.id === id);
   if (!item) return;
+  const product = products.find((entry) => entry.id === id);
+  if (amount > 0 && product && product.stock !== null && product.stock !== undefined && item.quantity >= product.stock) {
+    showToast(`Only ${product.stock} available`);
+    return;
+  }
   item.quantity += amount;
   if (item.quantity <= 0) cart = cart.filter((entry) => entry.id !== id);
   saveCart();
   updateBag();
 }
 
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
-    visibleCount = pageSize;
-    filterButtons.forEach((filter) => filter.classList.toggle("is-active", filter === button));
-    renderProducts();
-  });
+filterList.addEventListener("click", (event) => {
+  const button = event.target.closest(".filter-chip");
+  if (!button) return;
+  activeFilter = button.dataset.filter;
+  visibleCount = pageSize;
+  filterList.querySelectorAll(".filter-chip").forEach((filter) => filter.classList.toggle("is-active", filter === button));
+  renderProducts();
 });
 
 document.querySelectorAll(".collection-card").forEach((card) => {
   card.addEventListener("click", () => {
-    const filter = filterButtons.find((button) => button.dataset.filter === card.dataset.collection);
+    const filter = [...filterList.querySelectorAll(".filter-chip")].find((button) => button.dataset.filter === card.dataset.collection);
     if (filter) filter.click();
   });
 });
@@ -162,7 +221,13 @@ productGrid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-add]");
   if (!button) return;
   const id = button.dataset.add;
+  const product = products.find((entry) => entry.id === id);
+  if (!product || product.stock === 0) return;
   const item = cart.find((entry) => entry.id === id);
+  if (item && product.stock !== null && product.stock !== undefined && item.quantity >= product.stock) {
+    showToast(`Only ${product.stock} available`);
+    return;
+  }
   if (item) item.quantity += 1;
   else cart.push({ id, quantity: 1 });
   saveCart();
@@ -195,7 +260,7 @@ document.querySelector(".continue-shopping").addEventListener("click", () => {
 document.querySelector(".enquiry-button").addEventListener("click", () => {
   const lines = cart.map((item) => {
     const product = products.find((entry) => entry.id === item.id);
-    return product ? `• ${product.name} (${product.category}) × ${item.quantity}` : "";
+    return product ? `• ${product.name} (${product.category}) × ${item.quantity} — ${formatPrice(product.price)}` : "";
   }).filter(Boolean);
   const message = `Hello! I would like to enquire about these Gotta Patti Creation pieces:\n${lines.join("\n")}\nPlease share availability and pricing.`;
   window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
@@ -226,5 +291,47 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.querySelector("#year").textContent = new Date().getFullYear();
-renderProducts();
-updateBag();
+
+async function loadStoreProducts() {
+  const client = window.GPC_SUPABASE_CLIENT;
+  if (!client) {
+    renderProducts();
+    updateBag();
+    return;
+  }
+
+  try {
+    const [productsResult, settingsResult] = await Promise.all([
+      client.from("products").select("id,name,description,category,price,stock,image_url,active,created_at").eq("active", true).order("created_at", { ascending: false }),
+      client.from("store_settings").select("catalog_initialized").eq("id", "catalog").maybeSingle(),
+    ]);
+    if (productsResult.error) throw productsResult.error;
+    if (settingsResult.error) throw settingsResult.error;
+
+    const managedProducts = (productsResult.data || []).map((product) => ({
+      ...product,
+      image: safeImageUrl(product.image_url),
+      label: "Handcrafted piece",
+    }));
+
+    if (settingsResult.data && settingsResult.data.catalog_initialized) {
+      products = managedProducts;
+    } else {
+      const mergedProducts = new Map(catalogProducts.map((product) => [product.id, product]));
+      managedProducts.forEach((product) => mergedProducts.set(product.id, { ...mergedProducts.get(product.id), ...product }));
+      products = [...mergedProducts.values()];
+    }
+
+    const availableIds = new Set(products.map((product) => product.id));
+    cart = cart.filter((item) => availableIds.has(item.id));
+    addCategoryFilters();
+  } catch (error) {
+    console.error("Could not load the live product catalog.", error);
+    document.querySelector(".catalog-note").textContent = "Live prices could not be loaded. Please enquire for current pricing and availability.";
+  }
+
+  renderProducts();
+  updateBag();
+}
+
+loadStoreProducts();
